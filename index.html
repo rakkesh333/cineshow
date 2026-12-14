@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cineshow</title>
+<meta name="claude:search" content="A movie release guide focused on Tamil, Telugu and Malayalam films, plus Hindi and Hollywood, listing films now in theaters, coming to theaters, new on streaming and coming to streaming, with where to watch each one legally. Filter by status, language, genre or service, search by title or actor, and keep a personal watchlist with star ratings. Looks like a cinema marquee and ticket board in deep crimson, like a film listings or what-to-watch guide.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3f0,#14070a);--ink:light-dark(#1d0d10,#f6ecee);--mut:light-dark(#6c5357,#c5aab0);--card:light-dark(#fff,#23101500);--panel:light-dark(#fff,#1f0d11);--line:light-dark(#e6d9db,#3a1c22);--red:#b3122e;--deep:#3d0a12;--acc:#0f8b8d;--accInk:light-dark(#0b6d6f,#5fd3d5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Oswald,Impact,sans-serif;font-weight:600;line-height:1.05;margin:0}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--deep);color:#fff}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:760px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(36px,6vw,52px)}
+header p{color:#f0d6da;max-width:60ch;margin:14px 0 0}
+.asof{font-size:14px;color:#e5b8bf;margin-top:10px}
+svg.tix{width:100%;height:auto;display:block}
+nav.filters{position:sticky;top:0;z-index:5;background:var(--red);color:#fff}
+nav.filters .wrap{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px}
+.tabs{display:flex;gap:6px;overflow-x:auto;flex:1 1 auto}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #ffffff66;background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.tabs button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+nav input,nav select{min-height:44px;font:16px Inter,sans-serif;border-radius:8px;border:0;padding:0 12px;background:#fff;color:#1d0d10}
+nav input{flex:1 1 180px}
+nav select{flex:0 1 170px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section h2{font-size:clamp(28px,4vw,40px);margin-bottom:6px}
+section .sub{color:var(--mut);margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;display:flex;flex-direction:column;gap:8px}
+.card .date{display:flex;align-items:baseline;gap:10px}
+.card .d{font:600 30px/1 Oswald,sans-serif;color:var(--red)}
+:root[data-theme=dark] .card .d{color:#ff6b81}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .card .d{color:#ff6b81}}
+.card .m{font-size:14px;color:var(--mut)}
+.card h3{font-size:22px}
+.card p{margin:0;font-size:15px;color:var(--mut)}
+.where{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:6px}
+.where a{display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:18px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;background:var(--c,#555)}
+.where a.jw{background:transparent;color:var(--accInk);border:1px solid currentColor}
+.note{font-size:13px;color:var(--mut)}
+.lang{align-self:flex-start;font-size:13px;font-weight:600;padding:2px 10px;border-radius:12px;background:light-dark(#fbe3e7,#3a1c22);color:light-dark(#8a0f25,#ffb3bf)}
+.flag{font-size:13px;font-weight:600;color:var(--accInk)}
+.status{padding-block:12px 0;font-size:14px;color:var(--mut)}
+.mine{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:4px}
+.wl{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--red);background:transparent;color:inherit;font:600 14px Inter,sans-serif;cursor:pointer}
+.wl[aria-pressed=true]{background:var(--red);color:#fff}
+.stars{display:flex}
+.stars button{width:32px;min-height:40px;border:0;background:none;font-size:22px;line-height:1;color:var(--line);cursor:pointer;padding:0}
+.stars button.on{color:#e0a100}
+.links{font-size:14px}
+.links a{color:var(--accInk)}
+.genre{font-size:13px;color:var(--mut)}
+.empty{color:var(--mut);padding:24px 0}
+footer{background:var(--deep);color:#f0d6da;font-size:14px}
+footer a{color:#fff}
+footer ul{padding-left:18px;margin:8px 0 0}
+@media(prefers-reduced-motion:no-preference){.card{transition:transform .15s}.card:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>New Tamil, Telugu and Malayalam movies, and where to watch them</h1>
+   <p>New and upcoming South Indian movies first, plus Hindi and Hollywood, in theaters and on legal streaming services. Every card links to where you can actually watch it: a ticket site for theaters, or the streaming service itself.</p>
+   <div class="asof">Updated December 14, 2026. Hollywood dates are US, Indian dates are India. Dates can change.</div>
+  </div>
+  <svg class="tix" viewBox="0 0 520 300" role="img" aria-label="Ticket: Athimanoharam, Dada and King 100 open December 24">
+   <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#e8304d"/><stop offset="1" stop-color="#b3122e"/></linearGradient></defs>
+   <rect x="30" y="58" width="470" height="210" rx="14" fill="#000" opacity=".35"/>
+   <path d="M20 40h470a10 10 0 0 1 10 10v50a26 26 0 0 0 0 52v50a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10v-50a26 26 0 0 0 0-52V50a10 10 0 0 1 10-10z" fill="url(#g)"/>
+   <path d="M20 40h470a10 10 0 0 1 10 10v6H10v-6a10 10 0 0 1 10-10z" fill="#fff" opacity=".18"/>
+   <line x1="370" y1="52" x2="370" y2="200" stroke="#fff" stroke-width="2" stroke-dasharray="6 7" opacity=".7"/>
+   <text x="36" y="86" fill="#ffd9df" font-family="Inter,sans-serif" font-size="15" font-weight="600">Next big opening</text>
+   <text x="36" y="128" fill="#fff" font-family="Oswald,Impact,sans-serif" font-size="30" font-weight="600">Athimanoharam</text>
+   <text x="36" y="162" fill="#fff" font-family="Oswald,Impact,sans-serif" font-size="30" font-weight="600">Dada · King 100</text>
+   <text x="36" y="196" fill="#ffd9df" font-family="Inter,sans-serif" font-size="15">Malayalam and Telugu, in theaters</text>
+   <text x="436" y="110" text-anchor="middle" fill="#fff" font-family="Oswald,Impact,sans-serif" font-size="22">DEC</text>
+   <text x="436" y="164" text-anchor="middle" fill="#fff" font-family="Oswald,Impact,sans-serif" font-size="56" font-weight="600">24</text>
+   <g fill="#fff" opacity=".85"><rect x="40" y="226" width="4" height="26"/><rect x="48" y="226" width="2" height="26"/><rect x="54" y="226" width="6" height="26"/><rect x="64" y="226" width="2" height="26"/><rect x="70" y="226" width="4" height="26"/><rect x="78" y="226" width="2" height="26"/><rect x="84" y="226" width="6" height="26"/><rect x="94" y="226" width="3" height="26"/><rect x="101" y="226" width="2" height="26"/><rect x="107" y="226" width="5" height="26"/></g>
+  </svg>
+ </div>
+</header>
+
+<nav class="filters" aria-label="Filters">
+ <div class="wrap">
+  <div class="tabs" id="tabs" role="group" aria-label="Show"></div>
+  <input id="q" type="search" placeholder="Search title, actor or director" aria-label="Search title, actor or director">
+  <select id="gen" aria-label="Genre"><option value="">Any genre</option><option>Action</option><option>Comedy</option><option>Drama</option><option>Romance</option><option>Thriller</option><option>Crime</option><option>Horror</option><option>Sci-fi &amp; fantasy</option><option>Animation &amp; family</option></select>
+  <select id="lang" aria-label="Language"><option value="south">Tamil, Telugu &amp; Malayalam</option><option value="Tamil">Tamil</option><option value="Telugu">Telugu</option><option value="Malayalam">Malayalam</option><option value="Hindi">Hindi</option><option value="hw">Hollywood</option><option value="">All films</option></select>
+  <select id="svc" aria-label="Where to watch"></select>
+ </div>
+</nav>
+
+<div class="band status"><div class="wrap" id="status">Your watchlist and ratings are loading.</div></div>
+<main id="main"></main>
+
+<footer class="band">
+ <div class="wrap">
+  <strong>About this list</strong>
+  <p>This is a hand-researched snapshot from December 14, 2026, not a live feed, so release dates may shift. Links go only to official, legal places to watch. "Rent or buy" titles are on digital stores such as Prime Video, Apple TV and Fandango at Home, and JustWatch shows every current option. Where two sources disagreed on a date, or a date is old news, the card says so. Indian titles also play in many US cinemas; check Fandango or your local Indian cinema.</p>
+  <p>Sources:</p>
+  <ul>
+   <li><a href="https://www.slashfilm.com/2322243/december-2026-movie-release-schedule/">SlashFilm, December 2026 release schedule</a></li>
+   <li><a href="https://www.forbes.com/sites/erikkain/2026/12/11/what-to-watch-this-weekend-new-shows-and-movies-to-stream-on-netflix-hulu-prime-video-apple-tv-and-more/">Forbes, what to watch this weekend (Dec 11)</a></li>
+   <li><a href="https://www.tomsguide.com/entertainment/streaming/missed-it-in-theaters-heres-every-movie-finally-arriving-on-streaming-in-december-2026">Tom's Guide, theatrical movies arriving on streaming in December</a></li>
+   <li><a href="https://www.the-numbers.com/movies/release-schedule/2027">The Numbers, 2027 release schedule</a></li>
+   <li><a href="https://www.rovio.com/articles/mrbeast-and-salish-matter-join-the-flock-in-the-angry-birds-movie-3-in-theaters-december-23-2026/">Rovio, The Angry Birds Movie 3 date</a></li>
+   <li><a href="https://www.screendaily.com/news/amc-cinema-united-praise-wide-theatrical-release-window-as-netflix-pushes-narnia-to-february-2027/5216217.article">Screen Daily, Narnia theatrical window</a></li>
+   <li><a href="https://en.wikipedia.org/wiki/List_of_Hindi_films_of_2026">Wikipedia, Hindi films of 2026</a> and <a href="https://en.wikipedia.org/wiki/List_of_Hindi_films_of_2027">of 2027</a></li>
+   <li><a href="https://en.wikipedia.org/wiki/List_of_Tamil_films_of_2026">Wikipedia, Tamil</a>, <a href="https://en.wikipedia.org/wiki/List_of_Telugu_films_of_2026">Telugu</a> and <a href="https://en.wikipedia.org/wiki/List_of_Telugu_films_of_2027">Telugu 2027</a>, <a href="https://en.wikipedia.org/wiki/List_of_Tamil_films_of_2027">Tamil 2027</a> and <a href="https://en.wikipedia.org/wiki/List_of_Malayalam_films_of_2027">Malayalam 2027</a> film lists</li>
+   <li><a href="https://www.91mobiles.com/entertainment/upcoming-malayalam-movies">91mobiles, upcoming Malayalam movies</a> and <a href="https://www.thedailyjagran.com/entertainment/news/5-most-awaited-malayalam-movies-releasing-in-december-2026-merri-boys-athimanoharam-10338014">Daily Jagran, Malayalam December releases</a></li>
+   <li><a href="https://www.filmibeat.com/top-listing/new-ott-releases-this-week-in-tamil-2026-netflix-aha-prime-video-sunnxt-zee5-jiohotstar-and-sonyliv-5-1080.html">FilmiBeat, Tamil OTT</a> and <a href="https://www.filmibeat.com/top-listing/new-ott-releases-this-week-in-telugu-2026-aha-prime-video-netflix-zee5-hotstar-sunnxt-and-sonyliv-6-1079.html">Telugu OTT</a> releases; <a href="https://www.esquireindia.co.in/entertainment/what-to-stream/south-indian-ott-releases-this-week-dec-7-13-2026-6-movies-to-watch-on-sonyliv-netflix-and-more">Esquire India, South OTT Dec 7 to 13</a></li>
+   <li><a href="https://www.iifa.com/news/south-cinema/10-south-indian-movies-releasing-in-december-2026-mohanlal-s-athimanoharam-to-nagarjuna-s-king-100/">IIFA, South Indian movies releasing in December 2026</a></li>
+   <li><a href="https://www.esquireindia.co.in/entertainment/what-to-stream/new-ott-releases-this-week-december-14-20-2026-9-new-shows-and-movies-on-prime-video-jiohotstar-and-more">Esquire India, OTT releases Dec 14 to 20</a> and <a href="https://www.iwmbuzz.com/digital/news-digital/ott-releases-this-week-december-2-4-2026-hindi-south-english-movies-and-series-to-watch-on-netflix-prime-video-jiohotstar-more/2026/12/02">IWMBuzz, OTT releases Dec 2 to 4</a></li>
+   <li><a href="https://sacnilk.com/news/every-film-releasing-on-sankranthi-2027-telugu-cinema-gears-up-for-a-packed-sankranthi-2027-with-multiple-releases">Sacnilk, Sankranthi 2027 releases (August)</a></li>
+   <li><a href="https://www.tvinsider.com/1280778/spider-man-brand-new-day-streaming-digital-premiere-date-release/">TV Insider, Spider-Man: Brand New Day digital release</a></li>
+  </ul>
+ </div>
+</footer>
+
+<script>
+{
+const S={
+ theaters:{n:'Tickets (US)',u:'https://www.fandango.com/search?q=',c:'#b3122e',q:1},
+ netflix:{n:'Netflix',u:'https://www.netflix.com/search?q=',c:'#c11119',q:1},
+ max:{n:'HBO Max',u:'https://www.hbomax.com/',c:'#2b2bd1'},
+ hulu:{n:'Hulu',u:'https://www.hulu.com/',c:'#0b7a43'},
+ disney:{n:'Disney+',u:'https://www.disneyplus.com/',c:'#113ccf'},
+ prime:{n:'Prime Video',u:'https://www.primevideo.com/',c:'#0a6fb3'},
+ peacock:{n:'Peacock',u:'https://www.peacocktv.com/',c:'#222'},
+ paramount:{n:'Paramount+',u:'https://www.paramountplus.com/',c:'#0057d9'},
+ mgm:{n:'MGM+',u:'https://www.mgmplus.com/',c:'#7a5a12'},
+ starz:{n:'Starz',u:'https://www.starz.com/',c:'#333'},
+ amc:{n:'AMC+',u:'https://www.amcplus.com/',c:'#333'},
+ sundance:{n:'Sundance Now',u:'https://www.sundancenow.com/',c:'#333'},
+ bms:{n:'BookMyShow (India)',u:'https://in.bookmyshow.com/',c:'#c4242b'},
+ jio:{n:'JioHotstar',u:'https://www.jiohotstar.com/',c:'#0c3fa8'},
+ zee5:{n:'ZEE5',u:'https://www.zee5.com/',c:'#5b1a84'},
+ lgp:{n:'Lionsgate Play',u:'https://www.lionsgateplay.com/',c:'#333'},
+ sunnxt:{n:'Sun NXT',u:'https://www.sunnxt.com/',c:'#d4471c'},
+ aha:{n:'Aha',u:'https://www.aha.video/',c:'#d4471c'},
+ etvwin:{n:'ETV Win',u:'https://www.etvwin.com/',c:'#333'},
+ sonyliv:{n:'SonyLIV',u:'https://www.sonyliv.com/',c:'#333'},
+ manorama:{n:'ManoramaMAX',u:'https://www.manoramamax.com/',c:'#0a5c8a'},
+ rent:{n:'Rent or buy',u:'https://www.justwatch.com/us/search?q=',c:'#0f8b8d',q:1}
+};
+const G={now:'In theaters now',soon:'Coming to theaters',stream:'New on streaming',next:'Coming to streaming'};
+const subs={now:'Opened in the last few weeks. Tickets link to Fandango in the US and BookMyShow in India; check your local cinema too.',soon:'Dated releases through March 2027.',stream:'Arrived on a subscription service or digital store in December.',next:'Confirmed dates for theatrical films heading to streaming.'};
+// [group, title, ISO date, services, note, date-conflict flag, Indian language]
+const M=[
+ ['now','Behemoth!','2026-12-04',['theaters'],'Searchlight. Pedro Pascal plays a cellist looking back on his life in Los Angeles.'],
+ ['now','Violent Night 2','2026-12-04',['theaters'],'Universal. David Harbour\'s Santa takes on a mob boss, with Kristen Bell as Mrs. Claus.'],
+ ['now','Ray Gunn','2026-12-04',['theaters','netflix'],'Select theaters now, on Netflix Dec 18. Sam Rockwell in an alternate-history 1939 noir.'],
+ ['now','The Debut','2026-12-11',['theaters'],'A24, directed by Jesse Eisenberg. Limited now, expands wide Dec 25.'],
+ ['now','Ink','2026-12-11',['theaters','netflix'],'Select theaters now, on Netflix Jan 8. Rupert Murdoch remakes The Sun in the 1960s.'],
+ ['now','Zero A.D.: The Birth of Christ','2026-12-11',['theaters'],'Opened Dec 11.'],
+ ['now','The Odyssey','2026-12-11',['theaters'],'Back in select theaters and IMAX from Dec 11.'],
+ ['now','Project Hail Mary','2026-12-11',['theaters'],'Back in select theaters and IMAX from Dec 11.'],
+ ['soon','Avengers: Doomsday','2026-12-18',['theaters'],'Marvel Studios. The X-Men and Fantastic Four join the fight against Doctor Doom.'],
+ ['soon','Dune: Part Three','2026-12-18',['theaters'],'Warner Bros. Denis Villeneuve\'s final chapter, adapting Dune Messiah.'],
+ ['soon','The Angry Birds Movie 3','2026-12-23',['theaters'],'Paramount. Moved up from January 29, 2027.'],
+ ['soon','Werwulf','2026-12-24',['theaters'],'Focus Features, from Robert Eggers. Some listings say Dec 25.',1],
+ ['soon','Artificial','2026-12-25',['theaters'],'Neon, directed by Luca Guadagnino, about the rise of OpenAI.'],
+ ['soon','Jumanji: Open World','2026-12-25',['theaters'],'Sony. The game\'s avatars break out into the real world.'],
+ ['soon','The Beekeeper 2','2027-01-15',['theaters'],'Amazon MGM Studios.'],
+ ['soon','Children of Blood and Bone','2027-01-15',['theaters'],'Paramount.'],
+ ['soon','River','2027-01-15',['theaters'],'Universal.'],
+ ['soon','Animal Friends','2027-01-22',['theaters'],'Warner Bros.'],
+ ['soon','Slayground','2027-01-29',['theaters'],'A24.'],
+ ['soon','Ice Age: Boiling Point','2027-02-05',['theaters'],'20th Century Studios.'],
+ ['soon','Narnia: The Magician\'s Nephew','2027-02-12',['theaters','netflix'],'Greta Gerwig. Theaters first, Netflix later (date not announced).'],
+ ['soon','CoComelon: The Movie','2027-02-19',['theaters'],'Universal.'],
+ ['soon','Sonic the Hedgehog 4','2027-03-19',['theaters'],'Paramount.'],
+ ['soon','Godzilla x Kong: Supernova','2027-03-26',['theaters'],'Warner Bros.'],
+ ['stream','Verity','2026-12-01',['mgm'],''],
+ ['stream','The Deputy','2026-12-01',['paramount'],''],
+ ['stream','Street Fighter','2026-12-01',['rent'],''],
+ ['stream','The Dog Stars','2026-12-03',['hulu'],''],
+ ['stream','14th','2026-12-04',['netflix'],''],
+ ['stream','I Want Your Sex','2026-12-04',['max'],''],
+ ['stream','One Night Only','2026-12-04',['peacock'],''],
+ ['stream','Lee Cronin\'s The Mummy','2026-12-07',['prime'],''],
+ ['stream','Shelter','2026-12-07',['prime'],''],
+ ['stream','Batman: Knightfall, Part 1','2026-12-07',['max'],''],
+ ['stream','Clayface','2026-12-08',['rent'],''],
+ ['stream','Wildwood','2026-12-08',['rent'],''],
+ ['stream','Klara and the Sun','2026-12-08',['rent'],''],
+ ['stream','Practical Magic 2','2026-12-11',['max'],''],
+ ['stream','Bad Day','2026-12-11',['netflix'],''],
+ ['stream','In Waves','2026-12-11',['netflix'],''],
+ ['stream','Just Play Dead','2026-12-11',['hulu','disney'],''],
+ ['stream','Spider-Man: Brand New Day','2026-10-06',['rent'],'To rent or buy since Oct 6. No subscription streaming date announced yet.'],
+ ['next','Your Mother Your Mother Your Mother','2026-12-15',['mgm'],''],
+ ['next','Ray Gunn','2026-12-18',['netflix'],''],
+ ['next','April X','2026-12-18',['max'],''],
+ ['next','I Love Boosters','2026-12-18',['hulu'],''],
+ ['next','Nimrods','2026-12-18',['peacock'],''],
+ ['next','The Sun Never Sets','2026-12-18',['amc'],''],
+ ['next','Jimmy','2026-12-22',['rent'],''],
+ ['next','Onslaught','2026-12-22',['max'],''],
+ ['next','The Further Mis-Adventures of Cliff Booth','2026-12-23',['netflix'],''],
+ ['next','The Rivals of Amziah King','2026-12-27',['hulu'],''],
+ ['next','Ink','2027-01-08',['netflix'],''],
+ ['now','O.M: Operation Mole','2026-11-20',['bms','theaters','netflix'],'Dhanush, Mammootty and Sai Pallavi. On Netflix from Dec 18.',0,'Tamil'],
+ ['now','Sathyavan Savithiri','2026-11-20',['bms','theaters','zee5'],'Keerthy Suresh and Mysskin. On ZEE5 from Dec 18.',0,'Tamil'],
+ ['now','Appa Kutty','2026-11-20',['bms','theaters','prime'],'Vijay Antony. On Prime Video from Dec 18.',0,'Tamil'],
+ ['now','Signal at 11:30','2026-11-27',['bms','theaters'],'Santhosh Prathap.',0,'Tamil'],
+ ['now','Train','2026-12-04',['bms','theaters'],'Mysskin thriller with Vijay Sethupathi and Shruti Haasan.',0,'Tamil'],
+ ['now','Makkal Kaavalan','2026-12-04',['bms','theaters'],'K. Manikandan as an honest cop up against a corrupt system.',0,'Tamil'],
+ ['now','Mr. Bhaarath','2026-12-11',['bms','theaters'],'Bhaarath and Samyuktha Viswanathan.',0,'Tamil'],
+ ['now','ENE Repeat','2026-11-19',['bms','theaters'],'Tharun Bhascker, with Vishwak Sen and Abhinav Gomatam.',0,'Telugu'],
+ ['now','Aakasamlo Oka Tara','2026-11-20',['bms','theaters','netflix'],'Dulquer Salmaan and Shruti Haasan. On Netflix from Dec 18.',0,'Telugu'],
+ ['now','Mysaa','2026-11-27',['bms','theaters'],'Rashmika Mandanna.',0,'Telugu'],
+ ['now','Haindava','2026-11-27',['bms','theaters'],'Bellamkonda Sai Sreenivas and Samyuktha.',0,'Telugu'],
+ ['now','Vrushakarma','2026-12-04',['bms','theaters'],'Naga Chaitanya in a supernatural treasure-hunt thriller.',0,'Telugu'],
+ ['now','Alias Rukmini','2026-12-04',['bms','theaters'],'Nithiin in a comedy about a stenographer\'s secret writing life.',0,'Telugu'],
+ ['now','Pocket Rockkets','2026-12-11',['bms','theaters'],'Trinadh Varma and J. D. Chakravarthy.',0,'Telugu'],
+ ['now','Merri Boys','2026-12-03',['bms','theaters'],'Campus comedy about hostel life and friendship.',0,'Malayalam'],
+ ['now','Mayan: Chapter 1','2026-12-03',['bms','theaters'],'Jayasurya in a supernatural police thriller.',0,'Malayalam'],
+ ['soon','Love Bite','2026-12-18',['bms','theaters'],'Santhanam in a zombie horror-comedy.',0,'Tamil'],
+ ['soon','Raawadi','2026-12-24',['bms','theaters'],'Basil Joseph.',0,'Tamil'],
+ ['soon','Thagappan','2026-12-24',['bms','theaters'],'Jiiva and Rajisha Vijayan.',0,'Tamil'],
+ ['soon','Pocket Novel','2027-01-14',['bms','theaters'],'Thiagarajan Kumararaja, with Vijay Sethupathi and Malavika Mohanan. Pongal release.',0,'Tamil'],
+ ['soon','Demonte Colony 3','2027-01',['bms','theaters'],'Arulnithi and Priya Bhavani Shankar. January, day not announced.',0,'Tamil'],
+ ['soon','Vettuvam','2027-01',['bms','theaters'],'Pa. Ranjith, with Arya and Sobhita Dhulipala. January, day not announced.',0,'Tamil'],
+ ['soon','Inji Vellam','2027-01-29',['bms','theaters'],'Mani Ratnam, with Vijay Sethupathi and Sai Pallavi.',0,'Tamil'],
+ ['soon','Alcohol','2026-12-18',['bms','theaters'],'Allari Naresh and Ruhani Sharma.',0,'Telugu'],
+ ['soon','Dada','2026-12-24',['bms','theaters'],'Gopichand Malineni, with Nandamuri Balakrishna and Kajal Aggarwal.',0,'Telugu'],
+ ['soon','King 100','2026-12-24',['bms','theaters'],'Nagarjuna\'s 100th film, with Tabu and Aishwarya Rajesh.',0,'Telugu'],
+ ['soon','Reality','2026-12-25',['bms','theaters'],'Kiran Abbavaram.',0,'Telugu'],
+ ['soon','Mahakali','2027-01-08',['bms','theaters'],'Puja Aparna Kolluru, from the Prasanth Varma universe. Sankranthi release.',0,'Telugu'],
+ ['soon','January 12 Vidudala','2027-01-12',['bms','theaters'],'Anil Ravipudi, with Venkatesh and Nandamuri Kalyan Ram. Sankranthi release.',0,'Telugu'],
+ ['soon','Kaaka','2027-01-13',['bms','theaters'],'Bobby Kolli, with Chiranjeevi. Sankranthi release.',0,'Telugu'],
+ ['soon','Family Pack','2027-01-14',['bms','theaters'],'Sree Vishnu.',0,'Telugu'],
+ ['soon','Legacy','2027-02',['bms','theaters'],'Vishwak Sen and Kay Kay Menon. Some listings still show Dec 4, 2026; February, day not announced.',1,'Telugu'],
+ ['soon','Yellamma','2027-03-05',['bms','theaters'],'Venu Yeldandi, with Devi Sri Prasad.',0,'Telugu'],
+ ['soon','Fauzi','2027-03-19',['bms','theaters'],'Hanu Raghavapudi, with Prabhas.',0,'Telugu'],
+ ['soon','Varanasi','2027-04-07',['bms','theaters'],'S. S. Rajamouli, with Mahesh Babu, Priyanka Chopra and Prithviraj Sukumaran.',0,'Telugu'],
+ ['soon','Melcow Pondicherry','2026-12-18',['bms','theaters'],'Arjun Ashokan.',0,'Malayalam'],
+ ['soon','Ruby','2026-12-18',['bms','theaters'],'Aditi Ravi.',0,'Malayalam'],
+ ['soon','Athimanoharam','2026-12-24',['bms','theaters'],'Tharun Moorthy, with Mohanlal and Meera Jasmine.',0,'Malayalam'],
+ ['soon','Operation Tral','2026-12-24',['bms','theaters'],'Jayasurya as an NIA officer. One listing says Jan 22, 2027.',1,'Malayalam'],
+ ['soon','Jambi','2026-12-25',['bms','theaters'],'Pearle Maaney and Srinish Aravind.',0,'Malayalam'],
+ ['soon','Ottakomban','2026-12-25',['bms','theaters'],'Suresh Gopi.',0,'Malayalam'],
+ ['soon','Padayaatra','2026-12-31',['bms','theaters'],'Adoor Gopalakrishnan, with Mammootty. One listing says Dec 4.',1,'Malayalam'],
+ ['soon','Picnic','2027-01-14',['bms','theaters'],'Sandeep Pradeep and Indrajith Sukumaran.',0,'Malayalam'],
+ ['soon','Harivarasanam','2027-01-15',['bms','theaters'],'Saiju Kurup and Yogi Babu.',0,'Malayalam'],
+ ['stream','Jailer 2','2026-11-12',['prime'],'Nelson Dilipkumar. In theaters from Oct 15; streaming on Prime Video from Nov 12, as reported.',0,'Tamil'],
+ ['stream','Scene','2026-12-04',['netflix'],'Jithu Madhavan, with Suriya and Nazriya Nazim.',0,'Tamil'],
+ ['stream','Mookuthi Amman 2','2026-12-04',['jio'],'Sundar C, with Nayanthara.',0,'Tamil'],
+ ['stream','Black Gold','2026-12-04',['sunnxt'],'Vetri.',0,'Tamil'],
+ ['stream','Singgaramm','2026-12-10',['prime'],'',0,'Tamil'],
+ ['stream','John Doe','2026-12-11',['netflix'],'Arjun Das.',0,'Tamil'],
+ ['stream','Niram','2026-12-11',['prime'],'Mugen Rao.',0,'Tamil'],
+ ['stream','Srimathi','2026-12-04',['zee5'],'',0,'Telugu'],
+ ['stream','Summer Holidays','2026-12-04',['sonyliv'],'',0,'Telugu'],
+ ['stream','Secret Soldier','2026-12-04',['sunnxt','etvwin'],'',0,'Telugu'],
+ ['stream','Ee Paata Korinavaaru','2026-12-10',['etvwin'],'',0,'Telugu'],
+ ['stream','Bhogi','2026-12-11',['prime'],'',0,'Telugu'],
+ ['stream','Itlu Arjuna','2026-12-11',['jio'],'Aniesh and Anaswara Rajan.',0,'Telugu'],
+ ['stream','Donga Naa Koduku','2026-12-11',['netflix'],'Mouli Tanuj Prasanth.',0,'Telugu'],
+ ['stream','Melbourne Mates','2026-11-30',['netflix','etvwin'],'',0,'Malayalam'],
+ ['stream','Orijinal','2026-12-04',['manorama'],'Sreenath Bhasi in a time-travel drama.',0,'Malayalam'],
+ ['stream','Bouma','2026-12-10',['netflix'],'Dileesh Pothan in a mystery thriller.',0,'Malayalam'],
+ ['stream','Aaram','2026-12-11',['sonyliv'],'Saiju Kurup and Siddique.',0,'Malayalam'],
+ ['stream','Law & Order','2026-12-11',['manorama'],'Ranjith, with Prakash Varma and Mammootty.',0,'Malayalam'],
+ ['stream','Kireedam: Vilkkappetta Swapnangal','2026-12-14',['jio'],'',0,'Malayalam'],
+ ['next','O.M: Operation Mole','2026-12-18',['netflix'],'',0,'Tamil'],
+ ['next','Appa Kutty','2026-12-18',['prime'],'',0,'Tamil'],
+ ['next','Sathyavan Savithiri','2026-12-18',['zee5'],'',0,'Tamil'],
+ ['next','Aakasamlo Oka Tara','2026-12-18',['netflix'],'',0,'Telugu'],
+ ['now','Yeh Prem Mol Liya','2026-11-27',['bms','theaters'],'Sooraj Barjatya, with Ayushmann Khurrana and Sharvari.',0,'Hindi'],
+ ['now','Gunmaaster G9','2026-11-27',['bms','theaters'],'Aditya Datt, with Emraan Hashmi and Genelia D\'Souza.',0,'Hindi'],
+ ['now','Maatrubhumi: May War Rest in Peace','2026-12-04',['bms','theaters'],'Apoorva Lakhia, with Salman Khan and Chitrangada Singh.',0,'Hindi'],
+ ['now','Eetha','2026-12-04',['bms','theaters'],'Laxman Utekar, with Shraddha Kapoor and Randeep Hooda.',0,'Hindi'],
+ ['now','Mr. and Mrs. Grey','2026-12-11',['bms','theaters'],'Vivek Oberoi and Nithya Menen.',0,'Hindi'],
+ ['soon','King','2026-12-24',['bms','theaters'],'Siddharth Anand, with Shah Rukh Khan, Suhana Khan and Deepika Padukone.',0,'Hindi'],
+ ['soon','Golmaal 5','2027-01-08',['bms','theaters'],'Rohit Shetty, with Ajay Devgn and Akshay Kumar.',0,'Hindi'],
+ ['soon','Love & War','2027-01-21',['bms','theaters'],'Sanjay Leela Bhansali, with Ranbir Kapoor, Alia Bhatt and Vicky Kaushal.',0,'Hindi'],
+ ['soon','Naagzilla','2027-02-12',['bms','theaters'],'Kartik Aaryan, from Dharma Productions.',0,'Hindi'],
+ ['soon','Mupapa','2027-02-19',['bms','theaters'],'Ayushmann Khurrana, from Yash Raj Films.',0,'Hindi'],
+ ['soon','#SVC63','2027-03-05',['bms','theaters'],'Vamshi Paidipally, with Salman Khan and Nayanthara. Working title.',0,'Hindi'],
+ ['soon','Force 3','2027-03-19',['bms','theaters'],'John Abraham.',0,'Hindi'],
+ ['stream','Delhi 2021','2026-11-25',['zee5'],'Richa Chadha and Sumeet Vyas. Made for ZEE5.',0,'Hindi'],
+ ['stream','Dalimb','2026-12-04',['zee5'],'Jitendra Kumar and Priya Bapat.',0,'Hindi'],
+ ['stream','Operation Kabul','2026-12-04',['lgp'],'',0,'Hindi'],
+ ['next','Ramayana: Part One','2026-12-17',['jio'],'Rent on JioHotstar from Dec 17. It is a paid rental, not included in the subscription.',0,'Hindi'],
+ ['next','Chor Nikal Ke Bhaga 2','2026-12-17',['netflix'],'',0,'Hindi']
+];
+const GEN={"Jailer 2":"Action","Behemoth!": "Drama", "Violent Night 2": "Action,Comedy", "Ray Gunn": "Crime", "The Debut": "Drama", "Ink": "Drama", "The Odyssey": "Action", "Project Hail Mary": "Sci-fi & fantasy", "Avengers: Doomsday": "Action,Sci-fi & fantasy", "Dune: Part Three": "Sci-fi & fantasy", "The Angry Birds Movie 3": "Animation & family", "Werwulf": "Horror", "Artificial": "Drama", "Jumanji: Open World": "Action,Comedy", "The Beekeeper 2": "Action", "Children of Blood and Bone": "Sci-fi & fantasy", "Ice Age: Boiling Point": "Animation & family", "Narnia: The Magician's Nephew": "Sci-fi & fantasy,Animation & family", "CoComelon: The Movie": "Animation & family", "Sonic the Hedgehog 4": "Animation & family,Action", "Godzilla x Kong: Supernova": "Action,Sci-fi & fantasy", "Lee Cronin's The Mummy": "Horror", "Clayface": "Horror", "Practical Magic 2": "Sci-fi & fantasy,Comedy", "Batman: Knightfall, Part 1": "Animation & family,Action", "Spider-Man: Brand New Day": "Action,Sci-fi & fantasy", "Street Fighter": "Action", "Klara and the Sun": "Sci-fi & fantasy,Drama", "Wildwood": "Animation & family", "The Further Mis-Adventures of Cliff Booth": "Crime", "Verity": "Thriller", "Train": "Thriller", "Makkal Kaavalan": "Crime", "Vrushakarma": "Thriller,Sci-fi & fantasy", "Alias Rukmini": "Comedy", "Merri Boys": "Comedy,Romance", "Mayan: Chapter 1": "Thriller,Horror", "Love Bite": "Horror,Comedy", "Dada": "Action", "King 100": "Drama", "Athimanoharam": "Drama", "Operation Tral": "Action,Thriller", "Padayaatra": "Drama", "Mookuthi Amman 2": "Comedy,Sci-fi & fantasy", "Scene": "Action,Comedy", "Orijinal": "Sci-fi & fantasy", "Bouma": "Thriller,Horror", "Law & Order": "Crime,Action", "Demonte Colony 3": "Horror", "Mahakali": "Action,Sci-fi & fantasy", "Golmaal 5": "Comedy", "Love & War": "Romance,Drama", "Force 3": "Action", "Ramayana: Part One": "Sci-fi & fantasy,Action", "King": "Action", "Maatrubhumi: May War Rest in Peace": "Action", "Yeh Prem Mol Liya": "Drama,Romance", "Fauzi": "Action", "Varanasi": "Action"};
+const CAST={"Avengers: Doomsday": "Robert Downey Jr., Chris Hemsworth, Pedro Pascal, Vanessa Kirby, Anthony Mackie, Florence Pugh, Patrick Stewart, Ian McKellen", "Dune: Part Three": "Timothée Chalamet, Zendaya, Robert Pattinson, Florence Pugh, Rebecca Ferguson, Jason Momoa", "Jumanji: Open World": "Dwayne Johnson, Kevin Hart, Jack Black, Karen Gillan", "Werwulf": "Aaron Taylor-Johnson, Lily-Rose Depp, Willem Dafoe", "Artificial": "Andrew Garfield, Monica Barbaro, Yura Borisov", "The Odyssey": "Matt Damon, Tom Holland, Zendaya, Anne Hathaway", "Project Hail Mary": "Ryan Gosling, Sandra Hüller", "Spider-Man: Brand New Day": "Tom Holland, Zendaya", "The Beekeeper 2": "Jason Statham", "Narnia: The Magician's Nephew": "Emma Mackey, Daniel Craig", "Practical Magic 2": "Sandra Bullock, Nicole Kidman", "The Further Mis-Adventures of Cliff Booth": "Brad Pitt", "Street Fighter": "Andrew Koji, Noah Centineo, Jason Momoa", "Verity": "Anne Hathaway, Dakota Johnson", "Children of Blood and Bone": "Viola Davis, Idris Elba", "Klara and the Sun": "Jenna Ortega, Amy Adams", "Jailer 2": "Rajinikanth, Mohanlal, Shiva Rajkumar"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const tabs=[['all','Everything'],...Object.entries(G),['watch','My watchlist']];
+let st={tab:'all',q:'',svc:'',lang:'south',gen:''};
+let my={},db=null,uid=null;
+try{my=JSON.parse(localStorage.getItem('cineshow-my')||'{}')}catch(e){}
+const key=t=>t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+try{Object.assign(st,JSON.parse(localStorage.getItem('cineshow2')||'{}'));st.q=''}catch(e){}
+const tabsEl=document.getElementById('tabs'),q=document.getElementById('q'),svc=document.getElementById('svc'),lang=document.getElementById('lang'),gen=document.getElementById('gen'),statusEl=document.getElementById('status'),main=document.getElementById('main');
+svc.innerHTML='<option value="">Any service</option>'+Object.entries(S).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
+const link=(k,t)=>{const s=S[k];return `<a href="${esc(s.q?s.u+encodeURIComponent(t):s.u)}" target="_blank" rel="noopener" style="--c:${s.c}">${esc(s.n)}</a>`};
+const okLang=m=>!st.lang||(st.lang==='south'?['Tamil','Telugu','Malayalam'].includes(m[6]):st.lang==='hw'?!m[6]:m[6]===st.lang);
+const okGen=m=>!st.gen||(GEN[m[1]]||'').split(',').includes(st.gen);
+const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const score=(m,ql)=>{const t=norm(m[1]),tc=t.replace(/ /g,''),qc=ql.replace(/ /g,'');
+ if(ql.split(' ').every(w=>w.length<2))return tc.startsWith(qc)?3:0;
+ if(t===ql||tc===qc)return 4;if(t.startsWith(ql)||tc.startsWith(qc))return 3;
+ const tw=t.split(' ');if(ql.split(' ').every(w=>tw.some(x=>x.startsWith(w))))return 2;
+ const hw=norm([m[1],m[4],CAST[m[1]]||'',m[6]||'Hollywood',GEN[m[1]]||'',...m[3].map(k=>S[k].n)].join(' ')).split(' ');
+ return ql.split(' ').every(w=>hw.some(x=>x.startsWith(w)))?1:0};
+const okQ=(m,ql)=>!ql||score(m,ql)>0;
+const card=m=>{const k=key(m[1]),me=my[k]||{},r=me.r||0;const d=pd(m[2].length===7?m[2]+'-01':m[2]);return `<article class="card"><div class="date"><span class="d">${mon[d.getMonth()]}${m[2].length===7?'':' '+d.getDate()}</span><span class="m">${d.getFullYear()}</span></div>${m[6]?`<span class="lang">${esc(m[6])}</span>`:''}<h3>${esc(m[1])}</h3>${GEN[m[1]]?`<span class="genre">${esc(GEN[m[1]].split(',').join(' · '))}</span>`:''}${m[4]?`<p>${esc(m[4])}</p>`:''}${CAST[m[1]]?`<p>With ${esc(CAST[m[1]])}</p>`:''}${m[5]?'<span class="flag">Date varies by source</span>':''}<div class="where">${m[3].map(k=>link(k,m[1])).join('')}<a class="jw" href="https://www.justwatch.com/${m[6]?'in':'us'}/search?q=${encodeURIComponent(m[1])}" target="_blank" rel="noopener">All options</a></div><div class="links"><a href="https://www.imdb.com/find/?q=${encodeURIComponent(m[1])}" target="_blank" rel="noopener">Ratings and reviews on IMDb</a></div><div class="mine"><button type="button" class="wl" data-w="${k}" aria-pressed="${!!me.w}">${me.w?'On my watchlist':'Add to watchlist'}</button><span class="stars" role="group" aria-label="My rating">${[1,2,3,4,5].map(i=>`<button type="button" data-r="${k}" data-v="${i}" class="${i<=r?'on':''}" aria-label="Rate ${i} of 5" aria-pressed="${i===r}">★</button>`).join('')}</span></div></article>`};
+function render(){
+ tabsEl.innerHTML=tabs.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="${st.tab===k}">${esc(n)}</button>`).join('');
+ q.value=st.q;svc.value=st.svc;lang.value=st.lang;gen.value=st.gen;
+ const ql=norm(st.q);
+ const W=!ql&&st.tab==='watch';
+ let n=0;
+ const html=Object.keys(G).filter(g=>ql||st.tab==='all'||W||st.tab===g).map(g=>{
+  const list=M.filter(m=>m[0]===g&&(ql?okQ(m,ql):(!st.svc||m[3].includes(st.svc))&&okLang(m)&&okGen(m)&&(!W||(my[key(m[1])]||{}).w)));n+=list.length;if(ql&&!list.length)return '';list.sort((a,b)=>ql&&score(b,ql)!==score(a,ql)?score(b,ql)-score(a,ql):g==='stream'?b[2].localeCompare(a[2]):a[2].localeCompare(b[2]));
+  return `<section class="band" id="${g}"><div class="wrap"><h2>${esc(G[g])}</h2><p class="sub">${esc(subs[g])}</p>${list.length?`<div class="grid">${list.map(card).join('')}</div>`:(W?'<div class="empty">Nothing on your watchlist here yet.</div>':'<div class="empty">Nothing here matches your filters.</div>')}</div></section>`}).join('');
+ main.innerHTML=(ql?`<div class="band status"><div class="wrap">${n?`${n} result${n>1?'s':''} for “${esc(st.q.trim())}”, searching every film and ignoring the other filters.`:`No films match “${esc(st.q.trim())}”. Try part of the title or an actor's name.`}</div></div>`:'')+html;
+ try{localStorage.setItem('cineshow2',JSON.stringify({...st,q:''}))}catch(e){}
+}
+tabsEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.tab=b.dataset.k;render()}});
+q.addEventListener('input',()=>{st.q=q.value;render()});
+svc.addEventListener('change',()=>{st.svc=svc.value;render()});
+lang.addEventListener('change',()=>{st.lang=lang.value;render()});
+gen.addEventListener('change',()=>{st.gen=gen.value;render()});
+function save(k){
+ const v=my[k];
+ try{localStorage.setItem('cineshow-my',JSON.stringify(my))}catch(e){}
+ if(!db||!uid)return;
+ const ref=db.doc('data/users/'+uid+'/'+k);
+ (v&&(v.w||v.r)?ref.set({k,w:!!v.w,r:v.r||0}):ref.delete()).catch(()=>{statusEl.textContent='Could not save to your account just now. Your change is kept in this browser.'});
+}
+main.addEventListener('click',e=>{
+ const w=e.target.closest('[data-w]'),s=e.target.closest('[data-r]');
+ if(w){const k=w.dataset.w;my[k]={...(my[k]||{}),w:!(my[k]||{}).w};save(k);render();document.querySelector(`[data-w="${k}"]`)?.focus()}
+ else if(s){const k=s.dataset.r,v=+s.dataset.v;my[k]={...(my[k]||{}),r:(my[k]||{}).r===v?0:v};save(k);render();document.querySelector(`[data-r="${k}"][data-v="${v}"]`)?.focus()}
+});
+statusEl.textContent='Your watchlist and ratings are saved in this browser.';
+(async()=>{
+ try{
+  const c=window.claude;if(!c||!c.use)return;
+  const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+  if(!d||!u)return;
+  const id=await u.id();if(!id)return;
+  db=d;uid=id;
+  statusEl.textContent='Your watchlist and ratings are saved to your Claude account, so they follow you to other devices. Only you can see them.';
+  let first=true;
+  db.collection('data/users/'+uid).onSnapshot(snap=>{
+   const next={};snap.docs.forEach(x=>{const v=x.data();if(v&&v.k)next[v.k]={w:!!v.w,r:+v.r||0}});
+   if(first&&!snap.metadata?.fromCache){first=false;for(const k in my)if(!next[k]&&(my[k].w||my[k].r)){next[k]=my[k];my[k]=next[k];save(k)}}
+   my=next;render();
+  },()=>{statusEl.textContent='Could not reach your account. Your watchlist and ratings are kept in this browser.'});
+ }catch(e){}
+})();
+render();
+}
+</script>
+</body>
+</html>
